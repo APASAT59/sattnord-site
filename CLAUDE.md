@@ -14,8 +14,11 @@ Alexis partage un lien par prospect et suit ce qui est lu : pages vues, temps de
 ## Pile technique
 - Astro 7, sortie 100 % statique. Police Archivo auto-hébergée (@fontsource-variable/archivo, axe de largeur utilisé pour les noms).
 - Toujours construire les liens internes avec `import.meta.env.BASE_URL`.
-- Logo SATT Nord (`public/logo-satt-nord.png`, 271×180, fond transparent, texte foncé) : extrait de la fiche COMMANDO,
-  version actuelle du logo (ruban « S » bleu). Seulement sur fond clair (en-tête) ; le pied de page sombre garde le texte.
+- Logo SATT Nord officiel (ruban « S » vert, bleu, violet), fourni par Alexis le 21 déc. 2026 (200×200, fond blanc) :
+  `public/logo-satt-nord.png` = même logo, fond blanc rendu transparent et marges rognées (200×144), pour l'en-tête ;
+  `public/logo-satt-nord-partage.png` = fichier d'origine, image d'aperçu des liens (og:image) ;
+  `public/logo-satt-nord-blanc.png` = version blanche reprise de sattnord.fr (140×126), pour le pied de page sombre.
+  Ne pas utiliser le logo bleu de la fiche COMMANDO ni l'ancien logo à ronds.
 - Design « fiche technique » : règles fines, tableaux de caractéristiques, un dessin au trait par technologie
   (src/components/Figure.astro, style figure de brevet). Couleurs dans src/styles/global.css. Pas de cartes ombrées.
 

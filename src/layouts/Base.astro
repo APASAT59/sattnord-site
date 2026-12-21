@@ -36,7 +36,7 @@ const [urlFr, urlEn] = lang === 'fr' ? [ici, ailleurs] : [ailleurs, ici];
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <meta property="og:title" content={titreComplet} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(`${base}logo-satt-nord.png`, Astro.site)} />
+    <meta property="og:image" content={new URL(`${base}logo-satt-nord-partage.png`, Astro.site)} />
     <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_GB'} />
   </head>
   <body data-techno={techno}>
@@ -44,7 +44,7 @@ const [urlFr, urlEn] = lang === 'fr' ? [ici, ailleurs] : [ailleurs, ici];
     <header class="entete">
       <div class="conteneur entete__ligne">
         <a class="marque" href={urls.accueil(lang)}>
-          <img class="marque__logo" src={`${base}logo-satt-nord.png`} alt={SITE.organisation} width="271" height="180" />
+          <img class="marque__logo" src={`${base}logo-satt-nord.png`} alt={SITE.organisation} width="200" height="144" />
           <span class="marque__titre">{t.titreSite}</span>
         </a>
         <nav class="entete__nav" aria-label={lang === 'fr' ? 'Langue et contact' : 'Language and contact'}>
@@ -86,7 +86,8 @@ const [urlFr, urlEn] = lang === 'fr' ? [ici, ailleurs] : [ailleurs, ici];
           </p>
         </div>
         <address class="pied__adresse">
-          {SITE.adresse.lignes.map((l) => <>{l}<br /></>)}
+          <img class="pied__logo" src={`${base}logo-satt-nord-blanc.png`} alt={SITE.organisation} width="140" height="126" loading="lazy" />
+          {SITE.adresse.lignes.slice(1).map((l) => <>{l}<br /></>)}
           {t.pays && <>{t.pays}<br /></>}
           <a href={SITE.adresse.site}>sattnord.fr</a>
         </address>
@@ -133,7 +134,7 @@ const [urlFr, urlEn] = lang === 'fr' ? [ici, ailleurs] : [ailleurs, ici];
         padding-block: 0.5rem;
       }
       .marque__logo {
-        height: 3.75rem;
+        height: 3.5rem;
         width: auto;
       }
       .marque__titre {
@@ -201,6 +202,11 @@ const [urlFr, urlEn] = lang === 'fr' ? [ici, ailleurs] : [ailleurs, ici];
         font-style: normal;
         align-self: end;
       }
+      .pied__logo {
+        height: 4.5rem;
+        width: auto;
+        margin-bottom: 1rem;
+      }
       .pied__mentions {
         grid-column: 1 / -1;
         border-top: 1px solid #33496a;
@@ -219,7 +225,7 @@ const [urlFr, urlEn] = lang === 'fr' ? [ici, ailleurs] : [ailleurs, ici];
           gap: 1rem;
         }
         .marque__logo {
-          height: 3rem;
+          height: 2.75rem;
         }
         .pied__grille {
           grid-template-columns: 1fr;
