@@ -16,7 +16,7 @@ export const SITE = {
   // Statistiques PostHog (hébergement UE). Laisser la clé vide désactive tout suivi.
   // La clé de projet PostHog (phc_…) est publique par nature : elle peut figurer ici.
   posthog: {
-    cle: '',
+    cle: 'phc_A6h6Hb8t4icCcsH2UCAygGsH6miSzeUjfJUWQVBEhMhj',
     hote: 'https://eu.i.posthog.com',
   },
 
