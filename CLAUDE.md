@@ -20,7 +20,8 @@ Alexis partage un lien par prospect et suit ce qui est lu : pages vues, temps de
 ## Langues
 - Français à la racine (`/`, `/projets/<id>/`, `/confidentialite/`), anglais sous `/en/` (`/en/`, `/en/technologies/<id>/`, `/en/privacy/`).
 - Textes d'interface et adresses : `src/i18n.ts`. Les pages sont des composants communs (`src/components/Page*.astro`)
-  appelés par de petits fichiers dans `src/pages/` et `src/pages/en/`. Lien de changement de langue dans l'en-tête, balises hreflang.
+  appelés par de petits fichiers dans `src/pages/` et `src/pages/en/`. Sélecteur FR | EN dans l'en-tête (langue courante en noir), balises hreflang.
+- GitHub Pages met les pages en cache 10 min (max-age=600) : après un déploiement, recharger (Cmd+Maj+R) pour voir la nouvelle version.
 - Contenu anglais : `src/content/projets-en/<id>.md` (textes seulement : accroche, domaine, stade, priorité, corps).
   Caractéristiques (TRL, brevet, modalités, figure, fiche) reprises de la version française. Sans traduction, la techno
   n'apparaît pas en anglais. Fiches PDF anglaises : `fiche_pdf` dans le fichier anglais ; sinon la fiche française est
