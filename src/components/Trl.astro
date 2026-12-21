@@ -1,0 +1,45 @@
+---
+// Jauge de maturité technologique (TRL 1 à 9).
+interface Props {
+  niveau: number;
+  compact?: boolean;
+}
+const { niveau, compact = false } = Astro.props;
+const crans = Array.from({ length: 9 }, (_, i) => i + 1);
+---
+<span class:list={['trl', { 'trl--compact': compact }]} role="img" aria-label={`Maturité : TRL ${niveau} sur 9`}>
+  <span class="trl__crans" aria-hidden="true">
+    {crans.map((n) => <span class:list={['trl__cran', { 'trl__cran--plein': n <= niveau }]} />)}
+  </span>
+  <span class="trl__texte" aria-hidden="true">TRL {niveau}</span>
+</span>
+
+<style>
+  .trl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .trl__crans {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .trl__cran {
+    width: 7px;
+    height: 14px;
+    border: 1px solid var(--regle-forte);
+    background: transparent;
+  }
+  .trl__cran--plein {
+    background: var(--signal);
+    border-color: var(--signal);
+  }
+  .trl--compact .trl__cran {
+    width: 5px;
+    height: 11px;
+  }
+  .trl__texte {
+    white-space: nowrap;
+  }
+</style>
