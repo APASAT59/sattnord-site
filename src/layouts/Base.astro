@@ -47,9 +47,19 @@ const [urlFr, urlEn] = lang === 'fr' ? [ici, ailleurs] : [ailleurs, ici];
           <span class="marque__titre">{t.titreSite}</span>
         </a>
         <nav class="entete__nav" aria-label={lang === 'fr' ? 'Langue et contact' : 'Language and contact'}>
-          <a class="entete__langue" href={alternative} hreflang={t.autreLangueCode} lang={t.autreLangueCode}>
-            {t.autreLangue}
-          </a>
+          <span class="langues" role="group" aria-label={lang === 'fr' ? 'Langue' : 'Language'}>
+            {lang === 'fr' ? (
+              <>
+                <span class="langues__item langues__item--actif" aria-current="true" title="Français">FR</span>
+                <a class="langues__item" href={alternative} hreflang="en" lang="en" title="English version">EN</a>
+              </>
+            ) : (
+              <>
+                <a class="langues__item" href={alternative} hreflang="fr" lang="fr" title="Version française">FR</a>
+                <span class="langues__item langues__item--actif" aria-current="true" title="English">EN</span>
+              </>
+            )}
+          </span>
           <a class="entete__contact" href={`mailto:${SITE.contact.email}`} data-track="contact" data-intention="contact">
             {t.ecrireA(SITE.contact.nom)}
           </a>
@@ -135,8 +145,26 @@ const [urlFr, urlEn] = lang === 'fr' ? [ici, ailleurs] : [ailleurs, ici];
         gap: 1.5rem;
         font-size: 0.95rem;
       }
-      .entete__langue {
+      .langues {
+        display: inline-flex;
+        border: 1px solid var(--regle-forte);
+      }
+      .langues__item {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        line-height: 1.2;
+        text-decoration: none;
         color: var(--encre);
+      }
+      a.langues__item:hover {
+        background: var(--papier);
+        color: var(--action);
+      }
+      .langues__item--actif {
+        background: var(--encre);
+        color: #fff;
       }
       .entete__contact {
         font-weight: 600;
@@ -186,8 +214,16 @@ const [urlFr, urlEn] = lang === 'fr' ? [ici, ailleurs] : [ailleurs, ici];
         .entete__nav {
           gap: 1rem;
         }
+        .marque__org {
+          white-space: nowrap;
+        }
         .pied__grille {
           grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 30rem) {
+        .entete__contact {
+          display: none;
         }
       }
     </style>
