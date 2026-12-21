@@ -2,7 +2,7 @@
  * Suivi des lectures, prévu pour être branché sur un outil de statistiques (non encore choisi).
  *
  * Lien par prospect : ajouter ?p=<identifiant> à l'adresse partagée,
- * ex. https://apasat59.github.io/sattnord/projets/commando/?p=ford-motor
+ * ex. https://sattnord.github.io/projets/commando/?p=ford-motor
  * L'identifiant reste dans l'adresse et est recopié sur les liens internes :
  * rien n'est enregistré sur l'appareil du visiteur par ce script.
  *

@@ -1,6 +1,6 @@
 # Portefeuille de technologies
 
-Site statique (Astro) publié sur GitHub Pages : https://apasat59.github.io/sattnord/
+Site statique (Astro) publié sur GitHub Pages : https://sattnord.github.io/
 
 - Ajouter une technologie : copier `src/content/projets/_exemple.md`, renommer, remplir, passer `publie: true`.
 - Déposer la fiche PDF dans `public/fiches/`.

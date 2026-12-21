@@ -1,10 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Site publié sur GitHub Pages : https://apasat59.github.io/sattnord/
-// Si un nom de domaine personnalisé est ajouté plus tard, mettre site = 'https://mondomaine.fr' et base = '/'.
+// Site publié sur GitHub Pages : https://sattnord.github.io/ (dépôt sattnord/sattnord.github.io)
+// Si un nom de domaine personnalisé est ajouté plus tard, remplacer site par 'https://mondomaine.fr'.
 export default defineConfig({
-  site: 'https://apasat59.github.io',
-  base: '/sattnord',
+  site: 'https://sattnord.github.io',
+  base: '/',
   trailingSlash: 'always',
 });

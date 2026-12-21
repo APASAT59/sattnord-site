@@ -5,13 +5,13 @@ Alexis partage un lien par prospect et suit ce qui est lu : pages vues, temps de
 
 ## Pile technique
 - Astro 7, sortie 100 % statique. Pas de serveur.
-- Hébergement GitHub Pages : https://apasat59.github.io/sattnord/ (`base: '/sattnord'` dans astro.config.mjs).
+- Hébergement GitHub Pages : https://sattnord.github.io/ — dépôt `sattnord/sattnord.github.io` (organisation GitHub « sattnord », propriétaire APASAT59). `base: '/'`.
 - Déploiement automatique à chaque push sur `main` (.github/workflows/deploy.yml). Source Pages : « GitHub Actions ».
-- Toujours construire les liens internes avec `import.meta.env.BASE_URL`, jamais avec un chemin en dur commençant par `/`.
+- Toujours construire les liens internes avec `import.meta.env.BASE_URL` (permet de changer d'adresse sans casser les liens).
 
 ## Contenu
 - Une technologie = un fichier Markdown dans `src/content/projets/` (schéma dans `src/content.config.ts`).
-- Le nom du fichier donne l'adresse : `commando.md` → `/sattnord/projets/commando/`.
+- Le nom du fichier donne l'adresse : `commando.md` → `/projets/commando/`.
 - `publie: false` = brouillon, page non générée. `_exemple.md` est le modèle, jamais publié.
 - Fiches PDF dans `public/fiches/`, référencées par `fiche_pdf`.
 - Réglages généraux (titre, e-mail de contact, indexation) dans `src/site.config.ts`.

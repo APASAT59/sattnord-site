@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 // Un fichier Markdown par technologie dans src/content/projets/.
-// Le nom du fichier devient l'adresse de la page : commando.md -> /sattnord/projets/commando/
+// Le nom du fichier devient l'adresse de la page : commando.md -> /projets/commando/
 const projets = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projets' }),
   schema: z.object({
