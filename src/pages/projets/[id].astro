@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../site.config';
+
+export async function getStaticPaths() {
+  const projets = await getCollection('projets', ({ data }) => data.publie);
+  return projets.map((projet) => ({ params: { id: projet.id }, props: { projet } }));
+}
+
+const { projet } = Astro.props;
+const { Content } = await render(projet);
+const base = import.meta.env.BASE_URL;
+---
+<Base titre={projet.data.titre} description={projet.data.accroche}>
+  <p><a href={base}>← Toutes les technologies</a></p>
+  <h1>{projet.data.titre}</h1>
+  <p>{projet.data.accroche}</p>
+  <Content />
+  {projet.data.fiche_pdf && (
+    <p><a href={`${base}fiches/${projet.data.fiche_pdf}`} data-track="pdf" download>Télécharger la fiche technologique (PDF)</a></p>
+  )}
+  {SITE.contactEmail && (
+    <p><a href={`mailto:${SITE.contactEmail}?subject=${encodeURIComponent(projet.data.titre)}`} data-track="contact">Me contacter</a></p>
+  )}
+</Base>

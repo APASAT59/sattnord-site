@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+
+const projets = (await getCollection('projets', ({ data }) => data.publie))
+  .sort((a, b) => a.data.ordre - b.data.ordre);
+const base = import.meta.env.BASE_URL;
+---
+<Base>
+  <h1>{SITE.titre}</h1>
+  <p>{SITE.description}</p>
+  {projets.length === 0 ? (
+    <p><em>Site en préparation.</em></p>
+  ) : (
+    <ul>
+      {projets.map((p) => (
+        <li><a href={`${base}projets/${p.id}/`}>{p.data.titre}</a> — {p.data.accroche}</li>
+      ))}
+    </ul>
+  )}
+</Base>

@@ -1,0 +1,35 @@
+---
+import { SITE } from '../site.config';
+
+interface Props {
+  titre?: string;
+  description?: string;
+}
+const { titre, description = SITE.description } = Astro.props;
+const titreComplet = titre ? `${titre} · ${SITE.titre}` : SITE.titre;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    {!SITE.indexable && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  </head>
+  <body>
+    <main>
+      <slot />
+    </main>
+    <script>
+      import '../scripts/tracking';
+    </script>
+    <style is:global>
+      :root { color-scheme: light; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.6; color: #1d2433; }
+      body { margin: 0; background: #f7f8fa; }
+      main { max-width: 52rem; margin: 0 auto; padding: 4rem 1.5rem; }
+      a { color: #1f5fbf; }
+    </style>
+  </body>
+</html>
