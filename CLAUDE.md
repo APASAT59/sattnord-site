@@ -42,7 +42,7 @@ Alexis partage un lien par prospect et suit ce qui est lu : pages vues, temps de
 
 ## Suivi des prospects
 - Lien par prospect : `?p=<identifiant>` (ex. `?p=ford-motor`), recopié sur les liens internes.
-- `src/scripts/tracking.ts` : PostHog (UE), chargé seulement si `SITE.posthog.cle` est renseignée. Persistance en mémoire :
+- `src/scripts/tracking.ts` : PostHog (projet UE, eu.i.posthog.com), actif depuis le 21 déc. 2026 (clé dans `SITE.posthog.cle`). Persistance en mémoire :
   aucun cookie ni stockage sur l'appareil. Le prospect est l'identifiant PostHog (bootstrap) et une propriété de chaque événement,
   comme `langue` (fr | en).
 - Événements : `$pageview`, `temps_lecture` (secondes, envoyées à chaque sortie d'onglet : additionner),
