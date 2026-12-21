@@ -1,0 +1,265 @@
+---
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Figure from './Figure.astro';
+import Trl from './Trl.astro';
+import { SITE } from '../site.config';
+import { textes, urls, type Langue } from '../i18n';
+import type { Techno } from '../lib/technos';
+
+interface Props {
+  lang: Langue;
+  techno: Techno;
+}
+const { lang, techno: d } = Astro.props;
+const t = textes[lang];
+const { Content } = await render(d.entree);
+const base = import.meta.env.BASE_URL;
+
+let taillePdf: string | null = null;
+if (d.fiche_pdf) {
+  const octets = statSync(join(process.cwd(), 'public', 'fiches', d.fiche_pdf)).size;
+  taillePdf = `${Math.round(octets / 1024)} ${t.unite}`;
+}
+
+const mailto = (sujet: string) => `mailto:${SITE.contact.email}?subject=${encodeURIComponent(sujet)}`;
+---
+<Base lang={lang} alternative={urls.techno(lang === 'fr' ? 'en' : 'fr', d.id)} titre={d.titre} description={d.accroche} techno={d.id}>
+  <article class="conteneur">
+    <p class="retour"><a href={urls.accueil(lang)}>{t.toutesLesTechnos}</a></p>
+
+    <header class="tete">
+      <div class="planche">
+        <Figure type={d.figure} taille={200} />
+      </div>
+      <div class="tete__texte">
+        <h1 class="nom-techno tete__nom">{d.titre}</h1>
+        <p class="tete__accroche">{d.accroche}</p>
+        <div class="actions">
+          {d.fiche_pdf ? (
+            <a class="bouton" href={`${base}fiches/${d.fiche_pdf}`} download data-track="pdf">
+              {t.telechargerFiche} <small>{t.infoPdf(taillePdf ?? '', d.fiche_autre_langue)}</small>
+            </a>
+          ) : (
+            <a class="bouton" href={mailto(t.sujetFiche(d.titre))} data-track="contact" data-intention="fiche">
+              {t.demanderFiche}
+            </a>
+          )}
+          <a class="bouton bouton--secondaire" href={mailto(t.sujetInfo(d.titre))} data-track="contact" data-intention="contact">
+            {t.ecrireA(SITE.contact.nom)}
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <dl class="specs">
+      <div>
+        <dt>{t.specs.domaine}</dt>
+        <dd>{d.domaine}</dd>
+      </div>
+      <div>
+        <dt>{t.specs.maturite}</dt>
+        <dd>
+          <Trl niveau={d.trl} lang={lang} />
+          <span class="specs__detail">{d.stade}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>{t.specs.pi}</dt>
+        <dd>
+          {d.brevet ? (
+            <>
+              {d.brevet.lien ? (
+                <a class="numero" href={d.brevet.lien} target="_blank" rel="noopener">{d.brevet.numero}</a>
+              ) : (
+                <span class="numero">{d.brevet.numero}</span>
+              )}
+              {d.brevet.priorite && <span class="specs__detail">{d.brevet.priorite}</span>}
+            </>
+          ) : (
+            t.savoirFaire
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt>{t.specs.modalites}</dt>
+        <dd>
+          <ul class="specs__liste">
+            {d.modalites.map((m) => <li>{t.modalites[m]}</li>)}
+          </ul>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="corps">
+      <Content />
+    </div>
+
+    <aside class="suite" aria-label="Contact">
+      <p class="suite__question">{t.question(d.titre)}</p>
+      <a class="bouton" href={mailto(t.sujetInfo(d.titre))} data-track="contact" data-intention="contact">
+        {t.ecrireA(SITE.contact.nom)}
+      </a>
+    </aside>
+  </article>
+</Base>
+
+<style>
+  .retour {
+    padding-top: 2rem;
+    font-size: 0.95rem;
+  }
+  .tete {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+  }
+  .planche {
+    --fond: var(--papier);
+    background: var(--papier);
+    border: 1px solid var(--regle);
+    padding: 1.5rem;
+    color: var(--encre);
+  }
+  .tete__nom {
+    font-size: clamp(2.4rem, 6.5vw, 4.75rem);
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+  .tete__accroche {
+    margin-top: 1.1rem;
+    font-size: clamp(1.1rem, 2vw, 1.3rem);
+    line-height: 1.45;
+    max-width: 46ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    border-top: 2px solid var(--encre);
+    border-bottom: 1px solid var(--regle);
+  }
+  .specs > div {
+    padding: 1rem 1.25rem 1.25rem 0;
+  }
+  .specs > div + div {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--regle);
+  }
+  .specs dt {
+    font-size: 0.8rem;
+    color: var(--encre-douce);
+    margin-bottom: 0.5rem;
+  }
+  .specs dd {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+  .specs__detail {
+    font-size: 0.9rem;
+    color: var(--encre-douce);
+  }
+  .specs__liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .numero {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .corps {
+    max-width: var(--mesure);
+    padding-top: clamp(2rem, 5vw, 3rem);
+    font-size: 1.0625rem;
+  }
+  .corps :global(h2) {
+    font-size: 1.35rem;
+    font-stretch: 112%;
+    margin-top: 2.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .corps :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .corps :global(p + p) {
+    margin-top: 0.9rem;
+  }
+  .corps :global(ul) {
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: square;
+  }
+  .corps :global(li) {
+    padding-left: 0.25rem;
+  }
+  .corps :global(li + li) {
+    margin-top: 0.45rem;
+  }
+  .corps :global(li::marker) {
+    color: var(--action);
+  }
+  .corps :global(li ul) {
+    margin-top: 0.45rem;
+    list-style: circle;
+  }
+
+  .suite {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding: 1.75rem;
+    background: var(--papier);
+    border: 1px solid var(--regle);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+  .suite__question {
+    font-size: 1.15rem;
+    font-weight: 600;
+    max-width: 40ch;
+  }
+
+  @media (max-width: 56rem) {
+    .specs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .specs > div + div:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--regle);
+    }
+    .specs > div:nth-child(4) {
+      border-top: 1px solid var(--regle);
+    }
+  }
+  @media (max-width: 40rem) {
+    .tete {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .planche {
+      justify-self: start;
+      padding: 1rem;
+    }
+    .planche :global(svg) {
+      width: 120px;
+      height: 120px;
+    }
+  }
+</style>

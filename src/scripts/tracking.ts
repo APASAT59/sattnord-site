@@ -11,7 +11,7 @@
  *  - temps_lecture           secondes de lecture effective (onglet visible), envoyées à chaque sortie d'onglet : additionner
  *  - fiche_pdf_telechargee   clic sur un lien data-track="pdf"
  *  - contact_clic            clic sur un lien data-track="contact" (data-intention : contact | fiche)
- * Toutes les propriétés portent : prospect, page, techno.
+ * Toutes les propriétés portent : prospect, page, techno, langue (fr | en).
  */
 import type { PostHog } from 'posthog-js';
 import { SITE } from '../site.config';
@@ -21,6 +21,7 @@ type Props = Record<string, string | number | boolean | null>;
 const brut = new URLSearchParams(location.search).get('p');
 const prospect = brut ? brut.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '-').slice(0, 80) || null : null;
 const techno = document.body.dataset.techno ?? null;
+const langue = document.documentElement.lang || null;
 
 let posthog: PostHog | null = null;
 const enAttente: Array<[string, Props, boolean]> = [];
@@ -30,7 +31,7 @@ function envoyer(evenement: string, props: Props, sortie: boolean) {
 }
 
 export function track(evenement: string, props: Props = {}, sortie = false): void {
-  const complet: Props = { prospect, page: location.pathname, techno, ...props };
+  const complet: Props = { prospect, page: location.pathname, techno, langue, ...props };
   if (import.meta.env.DEV) console.debug('[suivi]', evenement, complet);
   if (posthog) envoyer(evenement, complet, sortie);
   else enAttente.push([evenement, complet, sortie]);
@@ -61,7 +62,7 @@ if (SITE.posthog.cle) {
       advanced_disable_flags: true,
       bootstrap: prospect ? { distinctID: prospect, isIdentifiedID: true } : undefined,
     });
-    ph.register({ prospect, techno });
+    ph.register({ prospect, techno, langue });
     posthog = ph;
     for (const [e, p, s] of enAttente.splice(0)) envoyer(e, p, s);
   });

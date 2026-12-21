@@ -1,0 +1,11 @@
+---
+import PageTechno from '../../../components/PageTechno.astro';
+import { getTechnos } from '../../../lib/technos';
+
+export async function getStaticPaths() {
+  const technos = await getTechnos('en');
+  return technos.map((techno) => ({ params: { id: techno.id }, props: { techno } }));
+}
+const { techno } = Astro.props;
+---
+<PageTechno lang="en" techno={techno} />

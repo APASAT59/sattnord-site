@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+import { textes, urls, type Langue } from '../i18n';
+
+interface Props {
+  lang: Langue;
+}
+const { lang } = Astro.props;
+const t = textes[lang];
+const suiviActif = Boolean(SITE.posthog.cle);
+const c = SITE.contact;
+const adresse = SITE.adresse.lignes.join(', ');
+const mail = `mailto:${c.email}`;
+---
+<Base
+  lang={lang}
+  alternative={urls.confidentialite(lang === 'fr' ? 'en' : 'fr')}
+  titre={t.mentions}
+  description={lang === 'fr' ? 'Éditeur, hébergement et traitement des données de ce site.' : 'Publisher, hosting and data processing for this site.'}
+>
+  <article class="conteneur page">
+    <h1>{t.mentions}</h1>
+
+    {lang === 'fr' ? (
+      <>
+        <h2>Éditeur</h2>
+        <p>
+          Ce site est édité par {c.nom}, business developer chez {SITE.organisation}, {adresse}. Contact :{' '}
+          <a href={mail}>{c.email}</a>.
+        </p>
+
+        <h2>Hébergement</h2>
+        <p>GitHub Pages, service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+
+        <h2>Mesure des consultations</h2>
+        {suiviActif ? (
+          <>
+            <p>
+              Pour suivre l'intérêt porté aux technologies présentées, ce site enregistre les pages consultées, le temps
+              de lecture, le téléchargement des fiches et les clics sur les liens de contact. Si vous avez reçu un lien
+              personnalisé, ces informations sont associées à l'identifiant contenu dans ce lien, par exemple le nom de
+              votre entreprise.
+            </p>
+            <p>
+              Aucun cookie n'est déposé et rien n'est enregistré sur votre appareil. Les données sont traitées par
+              PostHog, hébergé dans l'Union européenne, pour le compte de {SITE.organisation}, dans le cadre de son
+              intérêt légitime à suivre ses échanges avec les entreprises intéressées par ses technologies. Elles sont
+              conservées un an au plus.
+            </p>
+            <p>
+              Vous pouvez demander l'accès à ces données, leur rectification ou leur effacement, ou vous opposer à ce
+              suivi, en écrivant à <a href={mail}>{c.email}</a>. Vous pouvez aussi adresser une réclamation à la CNIL
+              (<a href="https://www.cnil.fr">cnil.fr</a>).
+            </p>
+          </>
+        ) : (
+          <p>Ce site ne mesure pas les consultations et ne dépose aucun cookie.</p>
+        )}
+
+        <h2>Contenus</h2>
+        <p>
+          Les descriptions et les fiches techniques présentées sur ce site sont fournies à titre d'information. Elles ne
+          constituent pas une offre contractuelle.
+        </p>
+      </>
+    ) : (
+      <>
+        <h2>Publisher</h2>
+        <p>
+          This site is published by {c.nom}, business developer at {SITE.organisation}, {adresse}, France. Contact:{' '}
+          <a href={mail}>{c.email}</a>.
+        </p>
+
+        <h2>Hosting</h2>
+        <p>GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States.</p>
+
+        <h2>Page view measurement</h2>
+        {suiviActif ? (
+          <>
+            <p>
+              To follow interest in the technologies presented, this site records the pages viewed, reading time,
+              technical sheet downloads and clicks on contact links. If you received a personalised link, this
+              information is associated with the identifier contained in that link, such as your company name.
+            </p>
+            <p>
+              No cookies are set and nothing is stored on your device. The data is processed by PostHog, hosted in the
+              European Union, on behalf of {SITE.organisation}, on the basis of its legitimate interest in following up
+              its exchanges with companies interested in its technologies. It is kept for one year at most.
+            </p>
+            <p>
+              You can request access to this data, its correction or deletion, or object to this tracking, by writing
+              to <a href={mail}>{c.email}</a>. You can also lodge a complaint with the CNIL, the French data protection
+              authority (<a href="https://www.cnil.fr">cnil.fr</a>).
+            </p>
+          </>
+        ) : (
+          <p>This site does not measure page views and sets no cookies.</p>
+        )}
+
+        <h2>Content</h2>
+        <p>
+          The descriptions and technical sheets on this site are provided for information purposes only. They do not
+          constitute a contractual offer.
+        </p>
+      </>
+    )}
+  </article>
+</Base>
+
+<style>
+  .page {
+    max-width: calc(var(--mesure) + 2 * var(--gouttiere));
+    padding-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  h1 {
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-stretch: 112%;
+    margin-bottom: 2rem;
+  }
+  h2 {
+    font-size: 1.15rem;
+    margin-top: 2rem;
+    margin-bottom: 0.6rem;
+  }
+  p + p {
+    margin-top: 0.8rem;
+  }
+</style>
