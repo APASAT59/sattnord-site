@@ -1,22 +1,282 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { SITE } from '../site.config';
+import Figure from '../components/Figure.astro';
+import Trl from '../components/Trl.astro';
+import { MODALITES, type Modalite } from '../site.config';
 
-const projets = (await getCollection('projets', ({ data }) => data.publie))
-  .sort((a, b) => a.data.ordre - b.data.ordre);
+const projets = (await getCollection('projets', ({ data }) => data.publie)).sort((a, b) => a.data.ordre - b.data.ordre);
 const base = import.meta.env.BASE_URL;
+
+const filtres = (Object.keys(MODALITES) as Modalite[])
+  .map((m) => ({ cle: m, libelle: MODALITES[m], nombre: projets.filter((p) => p.data.modalites.includes(m)).length }))
+  .filter((f) => f.nombre > 0);
+
+const listeModalites = (m: Modalite[]) =>
+  m.map((x, i) => (i === 0 ? MODALITES[x] : MODALITES[x].toLowerCase())).join(', ');
 ---
 <Base>
-  <h1>{SITE.titre}</h1>
-  <p>{SITE.description}</p>
-  {projets.length === 0 ? (
-    <p><em>Site en préparation.</em></p>
-  ) : (
-    <ul>
+  <section class="intro conteneur">
+    <h1 class="intro__titre">Technologies brevetées à licencier ou à co-développer</h1>
+    <p class="intro__texte">
+      Ces technologies sont issues de laboratoires de recherche publique et accompagnées par SATT Nord jusqu'à leur
+      transfert vers l'industrie. Chaque page présente la technologie, son niveau de maturité et son brevet, avec la
+      fiche à télécharger en PDF.
+    </p>
+  </section>
+
+  <section class="index conteneur" aria-labelledby="titre-index">
+    <div class="index__barre">
+      <h2 id="titre-index" class="index__titre">{projets.length} technologies disponibles</h2>
+      {filtres.length > 1 && (
+        <div class="filtres" role="group" aria-label="Afficher par modalité de partenariat">
+          <button type="button" class="filtre" data-filtre="toutes" aria-pressed="true">
+            Toutes <span class="filtre__nb">{projets.length}</span>
+          </button>
+          {filtres.map((f) => (
+            <button type="button" class="filtre" data-filtre={f.cle} aria-pressed="false">
+              {f.libelle} <span class="filtre__nb">{f.nombre}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div class="entetes" aria-hidden="true">
+      <span></span>
+      <span>Technologie</span>
+      <span>Domaine</span>
+      <span>Maturité</span>
+      <span>Brevet</span>
+      <span>Modalités</span>
+    </div>
+
+    <ul class="liste">
       {projets.map((p) => (
-        <li><a href={`${base}projets/${p.id}/`}>{p.data.titre}</a> — {p.data.accroche}</li>
+        <li class="ligne" data-modalites={p.data.modalites.join(' ')}>
+          <a class="ligne__lien" href={`${base}projets/${p.id}/`}>
+            <span class="ligne__figure">
+              <Figure type={p.data.figure} taille={64} numeros={false} />
+            </span>
+            <span class="ligne__corps">
+              <span class="nom-techno ligne__nom">{p.data.titre}</span>
+              <span class="ligne__accroche">{p.data.accroche}</span>
+            </span>
+            <dl class="ligne__specs">
+              <div>
+                <dt>Domaine</dt>
+                <dd>{p.data.domaine}</dd>
+              </div>
+              <div>
+                <dt>Maturité</dt>
+                <dd><Trl niveau={p.data.trl} compact /></dd>
+              </div>
+              <div>
+                <dt>Brevet</dt>
+                <dd class="numero">{p.data.brevet?.numero ?? 'Savoir-faire'}</dd>
+              </div>
+              <div>
+                <dt>Modalités</dt>
+                <dd>{listeModalites(p.data.modalites)}</dd>
+              </div>
+            </dl>
+          </a>
+        </li>
       ))}
     </ul>
-  )}
+    <p class="liste__vide" hidden>Aucune technologie pour cette modalité pour le moment.</p>
+  </section>
 </Base>
+
+<script>
+  const boutons = document.querySelectorAll<HTMLButtonElement>('.filtre');
+  const lignes = document.querySelectorAll<HTMLLIElement>('.ligne');
+  const vide = document.querySelector<HTMLParagraphElement>('.liste__vide');
+  boutons.forEach((bouton) =>
+    bouton.addEventListener('click', () => {
+      const filtre = bouton.dataset.filtre ?? 'toutes';
+      boutons.forEach((b) => b.setAttribute('aria-pressed', String(b === bouton)));
+      let visibles = 0;
+      lignes.forEach((l) => {
+        const montre = filtre === 'toutes' || (l.dataset.modalites ?? '').split(' ').includes(filtre);
+        l.hidden = !montre;
+        if (montre) visibles++;
+      });
+      if (vide) vide.hidden = visibles > 0;
+    }),
+  );
+</script>
+
+<style>
+  .intro {
+    padding-block: clamp(3rem, 8vw, 6rem) clamp(2rem, 5vw, 3.5rem);
+  }
+  .intro__titre {
+    font-size: clamp(2.1rem, 5.2vw, 4rem);
+    font-stretch: 118%;
+    font-weight: 650;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    max-width: 18ch;
+  }
+  .intro__texte {
+    margin-top: 1.5rem;
+    max-width: 60ch;
+    font-size: 1.125rem;
+    color: var(--encre-douce);
+  }
+
+  .index__barre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--encre);
+  }
+  .index__titre {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .filtres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .filtre {
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--regle-forte);
+    background: transparent;
+    color: var(--encre);
+    cursor: pointer;
+  }
+  .filtre[aria-pressed='true'] {
+    background: var(--encre);
+    border-color: var(--encre);
+    color: #fff;
+  }
+  .filtre__nb {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+    margin-left: 0.2rem;
+  }
+
+  .entetes,
+  .ligne__lien {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 2.2fr) minmax(0, 1.1fr) 7.5rem 9.5rem minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+  .entetes {
+    padding-block: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--encre-douce);
+    border-bottom: 1px solid var(--regle);
+  }
+  .liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ligne {
+    border-bottom: 1px solid var(--regle);
+  }
+  .ligne__lien {
+    align-items: center;
+    padding-block: 1.5rem;
+    color: var(--encre);
+    text-decoration: none;
+  }
+  .ligne__lien:hover {
+    background: var(--papier);
+    color: var(--encre);
+  }
+  .ligne__lien:hover .ligne__nom {
+    color: var(--action);
+  }
+  .ligne__figure {
+    color: var(--encre);
+    --fond: var(--fond);
+  }
+  .ligne__lien:hover .ligne__figure {
+    --fond: var(--papier);
+  }
+  .ligne__corps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .ligne__nom {
+    font-size: 1.35rem;
+    line-height: 1.1;
+  }
+  .ligne__accroche {
+    color: var(--encre-douce);
+    font-size: 0.95rem;
+    max-width: 52ch;
+  }
+  .ligne__specs {
+    display: contents;
+    margin: 0;
+  }
+  .ligne__specs div {
+    font-size: 0.9rem;
+  }
+  .ligne__specs dt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .ligne__specs dd {
+    margin: 0;
+  }
+  .numero {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+  .liste__vide {
+    padding-block: 2rem;
+    color: var(--encre-douce);
+  }
+
+  @media (max-width: 62rem) {
+    .entetes {
+      display: none;
+    }
+    .ligne__lien {
+      grid-template-columns: 56px minmax(0, 1fr);
+      row-gap: 1rem;
+      align-items: start;
+    }
+    .ligne__specs {
+      grid-column: 2;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem 1.25rem;
+    }
+    .ligne__specs dt {
+      position: static;
+      width: auto;
+      height: auto;
+      clip: auto;
+      font-size: 0.8rem;
+      color: var(--encre-douce);
+    }
+  }
+  @media (max-width: 30rem) {
+    .ligne__lien {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ligne__figure {
+      display: none;
+    }
+    .ligne__specs {
+      grid-column: 1;
+    }
+  }
+</style>

@@ -1,12 +1,16 @@
 ---
+import '../styles/global.css';
 import { SITE } from '../site.config';
 
 interface Props {
   titre?: string;
   description?: string;
+  techno?: string;
 }
-const { titre, description = SITE.description } = Astro.props;
-const titreComplet = titre ? `${titre} · ${SITE.titre}` : SITE.titre;
+const { titre, description = SITE.description, techno } = Astro.props;
+const titreComplet = titre ? `${titre} | ${SITE.titre} ${SITE.organisation}` : `${SITE.titre} ${SITE.organisation}`;
+const base = import.meta.env.BASE_URL;
+const suiviActif = Boolean(SITE.posthog.cle);
 ---
 <!doctype html>
 <html lang="fr">
@@ -17,19 +21,146 @@ const titreComplet = titre ? `${titre} · ${SITE.titre}` : SITE.titre;
     <meta name="description" content={description} />
     {!SITE.indexable && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:title" content={titreComplet} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="fr_FR" />
   </head>
-  <body>
-    <main>
+  <body data-techno={techno}>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <div class="conteneur entete__ligne">
+        <a class="marque" href={base}>
+          <span class="marque__org">{SITE.organisation}</span>
+          <span class="marque__titre">{SITE.titre}</span>
+        </a>
+        <a class="entete__contact" href={`mailto:${SITE.contact.email}`} data-track="contact" data-intention="contact">
+          Écrire à {SITE.contact.nom}
+        </a>
+      </div>
+    </header>
+
+    <main id="contenu">
       <slot />
     </main>
+
+    <footer class="pied" id="contact">
+      <div class="conteneur pied__grille">
+        <div class="pied__contact">
+          <h2 class="pied__titre">Parlons de votre projet</h2>
+          <p>
+            {SITE.contact.nom}<br />
+            {SITE.contact.fonction}
+          </p>
+          <p class="pied__liens">
+            <a href={`mailto:${SITE.contact.email}`} data-track="contact" data-intention="contact">{SITE.contact.email}</a><br />
+            <a href={`tel:${SITE.contact.telephone.replace(/\s/g, '')}`}>{SITE.contact.telephone}</a>
+          </p>
+        </div>
+        <address class="pied__adresse">
+          {SITE.adresse.lignes.map((l) => <>{l}<br /></>)}
+          <a href={SITE.adresse.site}>sattnord.fr</a>
+        </address>
+        <p class="pied__mentions">
+          {suiviActif && <>Ce site mesure les consultations pour le suivi commercial. </>}
+          <a href={`${base}confidentialite/`}>Mentions légales et confidentialité</a>
+        </p>
+      </div>
+    </footer>
+
     <script>
       import '../scripts/tracking';
     </script>
-    <style is:global>
-      :root { color-scheme: light; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.6; color: #1d2433; }
-      body { margin: 0; background: #f7f8fa; }
-      main { max-width: 52rem; margin: 0 auto; padding: 4rem 1.5rem; }
-      a { color: #1f5fbf; }
+
+    <style>
+      .evitement {
+        position: absolute;
+        left: 1rem;
+        top: -3rem;
+        padding: 0.5rem 0.75rem;
+        background: var(--papier);
+        z-index: 10;
+      }
+      .evitement:focus {
+        top: 1rem;
+      }
+      .entete {
+        border-bottom: 1px solid var(--regle);
+        background: var(--fond);
+      }
+      .entete__ligne {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 4.25rem;
+      }
+      .marque {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        color: var(--encre);
+        text-decoration: none;
+      }
+      .marque__org {
+        font-stretch: 125%;
+        font-weight: 700;
+        font-size: 1.05rem;
+      }
+      .marque__titre {
+        color: var(--encre-douce);
+        font-size: 0.95rem;
+      }
+      .entete__contact {
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+      .pied {
+        margin-top: clamp(4rem, 9vw, 7rem);
+        background: var(--encre);
+        color: #dfe6ee;
+        padding-block: 3rem 2.5rem;
+        font-size: 0.95rem;
+      }
+      .pied a {
+        color: #fff;
+      }
+      .pied__grille {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem 3rem;
+      }
+      .pied__titre {
+        font-size: 1.5rem;
+        color: #fff;
+        margin-bottom: 1rem;
+        font-stretch: 112%;
+      }
+      .pied__contact p + p {
+        margin-top: 0.75rem;
+      }
+      .pied__adresse {
+        font-style: normal;
+        align-self: end;
+      }
+      .pied__mentions {
+        grid-column: 1 / -1;
+        border-top: 1px solid #33496a;
+        padding-top: 1.25rem;
+        color: #aab7c7;
+        font-size: 0.875rem;
+      }
+      .pied__mentions a {
+        color: #dfe6ee;
+      }
+      @media (max-width: 40rem) {
+        .marque__titre {
+          display: none;
+        }
+        .pied__grille {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </body>
 </html>
