@@ -1,42 +1,59 @@
 ---
 import '../styles/global.css';
 import { SITE } from '../site.config';
+import { textes, urls, type Langue } from '../i18n';
 
 interface Props {
+  lang: Langue;
+  // Adresse de la même page dans l'autre langue
+  alternative: string;
   titre?: string;
   description?: string;
   techno?: string;
 }
-const { titre, description = SITE.description, techno } = Astro.props;
-const titreComplet = titre ? `${titre} | ${SITE.titre} ${SITE.organisation}` : `${SITE.titre} ${SITE.organisation}`;
+const { lang, alternative, titre, techno } = Astro.props;
+const t = textes[lang];
+const description = Astro.props.description ?? t.description;
+const titreComplet = titre ? `${titre} | ${t.titreSite} ${SITE.organisation}` : `${t.titreSite} ${SITE.organisation}`;
 const base = import.meta.env.BASE_URL;
 const suiviActif = Boolean(SITE.posthog.cle);
+const ici = new URL(Astro.url.pathname, Astro.site);
+const ailleurs = new URL(alternative, Astro.site);
+const [urlFr, urlEn] = lang === 'fr' ? [ici, ailleurs] : [ailleurs, ici];
 ---
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titreComplet}</title>
     <meta name="description" content={description} />
     {!SITE.indexable && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={ici} />
+    <link rel="alternate" hreflang="fr" href={urlFr} />
+    <link rel="alternate" hreflang="en" href={urlEn} />
+    <link rel="alternate" hreflang="x-default" href={urlFr} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <meta property="og:title" content={titreComplet} />
     <meta property="og:description" content={description} />
-    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_GB'} />
   </head>
   <body data-techno={techno}>
-    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <a class="evitement" href="#contenu">{t.allerAuContenu}</a>
     <header class="entete">
       <div class="conteneur entete__ligne">
-        <a class="marque" href={base}>
+        <a class="marque" href={urls.accueil(lang)}>
           <span class="marque__org">{SITE.organisation}</span>
-          <span class="marque__titre">{SITE.titre}</span>
+          <span class="marque__titre">{t.titreSite}</span>
         </a>
-        <a class="entete__contact" href={`mailto:${SITE.contact.email}`} data-track="contact" data-intention="contact">
-          Écrire à {SITE.contact.nom}
-        </a>
+        <nav class="entete__nav" aria-label={lang === 'fr' ? 'Langue et contact' : 'Language and contact'}>
+          <a class="entete__langue" href={alternative} hreflang={t.autreLangueCode} lang={t.autreLangueCode}>
+            {t.autreLangue}
+          </a>
+          <a class="entete__contact" href={`mailto:${SITE.contact.email}`} data-track="contact" data-intention="contact">
+            {t.ecrireA(SITE.contact.nom)}
+          </a>
+        </nav>
       </div>
     </header>
 
@@ -47,10 +64,10 @@ const suiviActif = Boolean(SITE.posthog.cle);
     <footer class="pied" id="contact">
       <div class="conteneur pied__grille">
         <div class="pied__contact">
-          <h2 class="pied__titre">Parlons de votre projet</h2>
+          <h2 class="pied__titre">{t.piedTitre}</h2>
           <p>
             {SITE.contact.nom}<br />
-            {SITE.contact.fonction}
+            {t.fonction}
           </p>
           <p class="pied__liens">
             <a href={`mailto:${SITE.contact.email}`} data-track="contact" data-intention="contact">{SITE.contact.email}</a><br />
@@ -59,11 +76,12 @@ const suiviActif = Boolean(SITE.posthog.cle);
         </div>
         <address class="pied__adresse">
           {SITE.adresse.lignes.map((l) => <>{l}<br /></>)}
+          {t.pays && <>{t.pays}<br /></>}
           <a href={SITE.adresse.site}>sattnord.fr</a>
         </address>
         <p class="pied__mentions">
-          {suiviActif && <>Ce site mesure les consultations pour le suivi commercial. </>}
-          <a href={`${base}confidentialite/`}>Mentions légales et confidentialité</a>
+          {suiviActif && <>{t.suiviActif} </>}
+          <a href={urls.confidentialite(lang)}>{t.mentions}</a>
         </p>
       </div>
     </footer>
@@ -111,9 +129,17 @@ const suiviActif = Boolean(SITE.posthog.cle);
         color: var(--encre-douce);
         font-size: 0.95rem;
       }
+      .entete__nav {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        font-size: 0.95rem;
+      }
+      .entete__langue {
+        color: var(--encre);
+      }
       .entete__contact {
         font-weight: 600;
-        font-size: 0.95rem;
       }
       .pied {
         margin-top: clamp(4rem, 9vw, 7rem);
@@ -156,6 +182,9 @@ const suiviActif = Boolean(SITE.posthog.cle);
       @media (max-width: 40rem) {
         .marque__titre {
           display: none;
+        }
+        .entete__nav {
+          gap: 1rem;
         }
         .pied__grille {
           grid-template-columns: 1fr;
