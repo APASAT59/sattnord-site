@@ -4,7 +4,7 @@ accroche: "Une loi de commande pour convertisseur matriciel AC/DC : échanges d'
 domaine: Électronique de puissance
 modalites: [licence, codeveloppement]
 trl: 4
-stade: "Simulation numérique concluante, prototype en cours de réalisation"
+stade: "Simulation numérique concluante, prototype réalisé"
 brevet:
   numero: WO2026003310A1
   lien: https://patents.google.com/patent/WO2026003310A1

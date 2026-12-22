@@ -1,7 +1,7 @@
 ---
 accroche: "A control law for AC/DC matrix converters: bidirectional power flow, soft switching and efficiency close to 98%."
 domaine: Power electronics
-stade: "Successful numerical simulation, prototype under construction"
+stade: "Successful numerical simulation, prototype built"
 ---
 
 ## The technology
