@@ -8,7 +8,7 @@ fiche_pdf: cross-en.pdf
 
 ## The technology
 
-CROSS is a processing unit that performs, in memory and in the analog domain, the multibit vector multiplications that neural networks require. Calculations take place where the data is stored, at very low power.
+CROSS is a processing unit that performs, in memory and in the analogue domain, the multibit vector multiplications that neural networks require. Calculations take place where the data is stored, at very low power.
 
 This frugality makes CROSS particularly well suited to IoT: it brings simple AI functions to portable, battery-powered devices.
 
