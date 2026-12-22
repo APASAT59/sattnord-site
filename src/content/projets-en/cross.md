@@ -1,13 +1,14 @@
 ---
-accroche: "An analog in-memory computing unit that runs neural networks at very low power."
+accroche: "An analogue in-memory computing unit that runs neural networks at very low power."
 domaine: Microelectronics and embedded AI
 stade: "Design and fabrication of a laboratory-scale prototype"
 priorite: "French priority application, November 2022"
+fiche_pdf: cross-en.pdf
 ---
 
 ## The technology
 
-CROSS is a processing unit that performs, in memory and in the analog domain, the multibit vector multiplications that neural networks require. Calculations take place where the data is stored, at very low power.
+CROSS is a processing unit that performs, in memory and in the analogue domain, the multibit vector multiplications that neural networks require. Calculations take place where the data is stored, at very low power.
 
 This frugality makes CROSS particularly well suited to IoT: it brings simple AI functions to portable, battery-powered devices.
 
