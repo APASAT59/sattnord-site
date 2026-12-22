@@ -2,6 +2,7 @@
 accroche: "A control law for AC/DC matrix converters: bidirectional power flow, soft switching and efficiency close to 98%."
 domaine: Power electronics
 stade: "Successful numerical simulation, prototype built"
+fiche_pdf: commando-en.pdf
 ---
 
 ## The technology

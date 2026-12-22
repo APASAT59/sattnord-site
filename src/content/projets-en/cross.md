@@ -1,8 +1,9 @@
 ---
-accroche: "An analog in-memory computing unit that runs neural networks at very low power."
+accroche: "An analogue in-memory computing unit that runs neural networks at very low power."
 domaine: Microelectronics and embedded AI
 stade: "Design and fabrication of a laboratory-scale prototype"
 priorite: "French priority application, November 2022"
+fiche_pdf: cross-en.pdf
 ---
 
 ## The technology
